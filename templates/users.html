@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-people"></i> إدارة المستخدمين</h2>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+        <i class="bi bi-plus-circle"></i> إضافة مستخدم
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if users %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>اسم المستخدم</th>
+                        <th>اسم الموظف</th>
+                        <th>الصلاحية</th>
+                        <th>المبنى</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.employee_name }}</td>
+                        <td>
+                            <span class="badge {% if user.role == 'Admin' %}bg-danger{% elif user.role == 'Site' %}bg-warning{% else %}bg-info{% endif %}">
+                                {{ user.role }}
+                            </span>
+                        </td>
+                        <td>{{ user.building.name if user.building else '-' }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-danger delete-user" data-id="{{ user.id }}">
+                                <i class="bi bi-trash"></i> حذف
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-people display-1 text-muted"></i>
+            <p class="text-muted mt-3">لا توجد مستخدمون بعد</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">إضافة مستخدم</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addUserForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">اسم المستخدم <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="username" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">كلمة المرور <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" name="password" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">اسم الموظف <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="employee_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">الصلاحية <span class="text-danger">*</span></label>
+                            <select class="form-select" name="role" id="user_role" required>
+                                <option value="">اختر...</option>
+                                <option value="Admin">Admin</option>
+                                <option value="Site">Site</option>
+                                <option value="UOSR">UOSR</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="building_field" style="display:none;">
+                        <div class="mb-3">
+                            <label class="form-label">المبنى</label>
+                            <select class="form-select" name="building_id">
+                                <option value="">اختر...</option>
+                                {% for building in buildings %}
+                                <option value="{{ building.id }}">{{ building.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ملاحظة</label>
+                        <textarea class="form-control" name="notes" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#user_role').on('change', function() {
+        if ($(this).val() === 'UOSR') {
+            $('#building_field').show();
+        } else {
+            $('#building_field').hide();
+        }
+    });
+
+    $('#addUserForm').on('submit', function(e) {
+        e.preventDefault();
+        $.post('{{ url_for("add_user") }}', $(this).serialize())
+            .done(function(response) {
+                alert(response.message);
+                location.reload();
+            })
+            .fail(function(xhr) {
+                alert(xhr.responseJSON.message);
+            });
+    });
+
+    $('.delete-user').on('click', function() {
+        if (confirm('هل أنت متأكد من حذف هذا المستخدم؟')) {
+            var id = $(this).data('id');
+            $.post('/users/' + id + '/delete')
+                .done(function(response) {
+                    alert(response.message);
+                    location.reload();
+                })
+                .fail(function(xhr) {
+                    alert(xhr.responseJSON.message);
+                });
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-hdd-rack"></i> مركز البيانات</h2>
+    <div>
+        <button type="button" class="btn btn-primary me-2" onclick="alert('سيتم إضافة هذه الميزة قريباً')">
+            <i class="bi bi-plus-circle"></i> إضافة Core Switch
+        </button>
+        <button type="button" class="btn btn-info" onclick="alert('سيتم إضافة هذه الميزة قريباً')">
+            <i class="bi bi-diagram-3"></i> عرض هيكلة الربط
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if core_switches %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>اسم الجهاز</th>
+                        <th>بورتات الشبكة</th>
+                        <th>بورتات الفايبر</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cs in core_switches %}
+                    <tr>
+                        <td>{{ cs.name }}</td>
+                        <td><span class="badge bg-primary">{{ cs.network_port_count }}</span></td>
+                        <td><span class="badge bg-warning">{{ cs.fiber_port_count }}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="alert('سيتم إضافة هذه الميزة قريباً')">
+                                <i class="bi bi-pencil"></i> تعديل
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="alert('سيتم إضافة هذه الميزة قريباً')">
+                                <i class="bi bi-trash"></i> حذف
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-hdd-rack display-1 text-muted"></i>
+            <p class="text-muted mt-3">لا توجد Core Switches مضافة بعد</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

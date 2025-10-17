@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('buildings') }}">المباني</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('floors', building_id=floor.building_id) }}">{{ floor.building.name }}</a></li>
+        <li class="breadcrumb-item active">{{ floor.name }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-box"></i> الكباين - {{ floor.building.name }} / {{ floor.name }}</h2>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCabinetModal">
+        <i class="bi bi-plus-circle"></i> إضافة كبينة
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if cabinets %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>اسم الكبينة</th>
+                        <th>ملاحظات</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cabinet in cabinets %}
+                    <tr>
+                        <td>{{ cabinet.name }}</td>
+                        <td>{{ cabinet.notes or '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('devices', cabinet_id=cabinet.id) }}" class="btn btn-sm btn-info">
+                                <i class="bi bi-hdd-network"></i> الأجهزة
+                            </a>
+                            <button class="btn btn-sm btn-warning edit-cabinet" 
+                                    data-id="{{ cabinet.id }}"
+                                    data-name="{{ cabinet.name }}"
+                                    data-notes="{{ cabinet.notes or '' }}">
+                                <i class="bi bi-pencil"></i> تعديل
+                            </button>
+                            <button class="btn btn-sm btn-danger delete-cabinet" data-id="{{ cabinet.id }}">
+                                <i class="bi bi-trash"></i> حذف
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-box display-1 text-muted"></i>
+            <p class="text-muted mt-3">لا توجد كباين مضافة بعد</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal fade" id="addCabinetModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">إضافة كبينة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addCabinetForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">اسم الكبينة <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ملاحظة</label>
+                        <textarea class="form-control" name="notes" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editCabinetModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تعديل كبينة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editCabinetForm">
+                <input type="hidden" name="id" id="edit_cabinet_id">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">اسم الكبينة <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" id="edit_cabinet_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ملاحظة</label>
+                        <textarea class="form-control" name="notes" id="edit_cabinet_notes" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-warning">تعديل</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#addCabinetForm').on('submit', function(e) {
+        e.preventDefault();
+        $.post('{{ url_for("add_cabinet", floor_id=floor.id) }}', $(this).serialize())
+            .done(function(response) {
+                alert(response.message);
+                location.reload();
+            })
+            .fail(function(xhr) {
+                alert(xhr.responseJSON.message);
+            });
+    });
+
+    $('.edit-cabinet').on('click', function() {
+        $('#edit_cabinet_id').val($(this).data('id'));
+        $('#edit_cabinet_name').val($(this).data('name'));
+        $('#edit_cabinet_notes').val($(this).data('notes'));
+        $('#editCabinetModal').modal('show');
+    });
+
+    $('#editCabinetForm').on('submit', function(e) {
+        e.preventDefault();
+        var id = $('#edit_cabinet_id').val();
+        $.post('/cabinets/' + id + '/edit', $(this).serialize())
+            .done(function(response) {
+                alert(response.message);
+                location.reload();
+            })
+            .fail(function(xhr) {
+                alert(xhr.responseJSON.message);
+            });
+    });
+
+    $('.delete-cabinet').on('click', function() {
+        if (confirm('هل أنت متأكد من حذف هذه الكبينة؟')) {
+            var id = $(this).data('id');
+            $.post('/cabinets/' + id + '/delete')
+                .done(function(response) {
+                    alert(response.message);
+                    location.reload();
+                })
+                .fail(function(xhr) {
+                    alert(xhr.responseJSON.message);
+                });
+        }
+    });
+});
+</script>
+{% endblock %}

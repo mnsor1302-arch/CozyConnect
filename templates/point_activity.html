@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-clock-history"></i> حركة النقاط</h2>
+
+<div class="card">
+    <div class="card-body">
+        <div class="mb-3">
+            <input type="text" class="form-control" placeholder="بحث برقم النقطة، المستخدم، الموقع، أو البورت...">
+        </div>
+
+        {% if activities %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>رقم النقطة</th>
+                        <th>نوع النشاط</th>
+                        <th>الحقل</th>
+                        <th>القيمة القديمة</th>
+                        <th>القيمة الجديدة</th>
+                        <th>الموظف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for activity in activities %}
+                    <tr>
+                        <td>{{ activity.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td><span class="badge bg-info">{{ activity.point_number }}</span></td>
+                        <td>{{ activity.activity_type }}</td>
+                        <td>{{ activity.field_changed or '-' }}</td>
+                        <td>{{ activity.old_value or '-' }}</td>
+                        <td>{{ activity.new_value or '-' }}</td>
+                        <td>{{ activity.user.employee_name }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-clock-history display-1 text-muted"></i>
+            <p class="text-muted mt-3">لا توجد سجلات حركة بعد</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

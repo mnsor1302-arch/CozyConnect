@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('buildings') }}">المباني</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('floors', building_id=cabinet.floor.building_id) }}">{{ cabinet.floor.building.name }}</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('cabinets', floor_id=cabinet.floor_id) }}">{{ cabinet.floor.name }}</a></li>
+        <li class="breadcrumb-item active">{{ cabinet.name }}</li>
+    </ol>
+</nav>
+
+<div class="mb-4">
+    <h2><i class="bi bi-hdd-network"></i> الأجهزة - {{ cabinet.floor.building.name }} / {{ cabinet.floor.name }} / {{ cabinet.name }}</h2>
+</div>
+
+<div class="mb-3">
+    <button type="button" class="btn btn-primary me-2" onclick="alert('سيتم إضافة هذه الميزة قريباً')">
+        <i class="bi bi-plus-circle"></i> إضافة Patch Panel
+    </button>
+    <button type="button" class="btn btn-success me-2" onclick="alert('سيتم إضافة هذه الميزة قريباً')">
+        <i class="bi bi-plus-circle"></i> إضافة Access Switch
+    </button>
+    <button type="button" class="btn btn-warning" onclick="alert('سيتم إضافة هذه الميزة قريباً')">
+        <i class="bi bi-plus-circle"></i> إضافة Distribution Switch
+    </button>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-ethernet"></i> Patch Panels</h5>
+    </div>
+    <div class="card-body">
+        {% if patch_panels %}
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>الرمز</th>
+                        <th>عدد المنافذ</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pp in patch_panels %}
+                    <tr>
+                        <td>{{ pp.name }}</td>
+                        <td><span class="badge bg-primary">{{ pp.code }}</span></td>
+                        <td>{{ pp.port_count }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-info" onclick="alert('سيتم إضافة هذه الميزة قريباً')">
+                                <i class="bi bi-diagram-3"></i> المنافذ
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">لا توجد Patch Panels مضافة</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="bi bi-router"></i> Access Switches</h5>
+    </div>
+    <div class="card-body">
+        {% if access_switches %}
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>الرمز</th>
+                        <th>IP</th>
+                        <th>عدد البورتات</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for as in access_switches %}
+                    <tr>
+                        <td>{{ as.name }}</td>
+                        <td><span class="badge bg-success">{{ as.code }}</span></td>
+                        <td>{{ as.ip_address }}</td>
+                        <td>{{ as.port_count }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-info" onclick="alert('سيتم إضافة هذه الميزة قريباً')">
+                                <i class="bi bi-plug"></i> البورتات
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">لا توجد Access Switches مضافة</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-warning">
+        <h5 class="mb-0"><i class="bi bi-hdd-rack"></i> Distribution Switches</h5>
+    </div>
+    <div class="card-body">
+        {% if distribution_switches %}
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>الرمز</th>
+                        <th>IP</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ds in distribution_switches %}
+                    <tr>
+                        <td>{{ ds.name }}</td>
+                        <td><span class="badge bg-warning">{{ ds.code }}</span></td>
+                        <td>{{ ds.ip_address }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-info" onclick="alert('سيتم إضافة هذه الميزة قريباً')">
+                                <i class="bi bi-plug"></i> البورتات
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">لا توجد Distribution Switches مضافة</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

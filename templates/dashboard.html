@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة التحكم - نظام إدارة الشبكة{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-4 mb-4">
+        <i class="bi bi-house-door text-primary"></i><br>
+        أهلاً بك في نظام إدارة الشبكة
+    </h1>
+    <p class="lead text-muted">مرحباً {{ current_user.employee_name }}، يمكنك استخدام القائمة الجانبية للتنقل بين أقسام النظام</p>
+    
+    <div class="row mt-5">
+        {% if current_user.role == 'Admin' %}
+        <div class="col-md-4 mb-3">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-hdd-rack display-1 text-primary"></i>
+                    <h5 class="card-title mt-3">مركز البيانات</h5>
+                    <p class="card-text">إدارة Core Switches وهيكلة الربط</p>
+                    <a href="{{ url_for('data_center') }}" class="btn btn-primary">الدخول</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-building display-1 text-success"></i>
+                    <h5 class="card-title mt-3">إدارة المباني</h5>
+                    <p class="card-text">إدارة المباني والأدوار والكباين والأجهزة</p>
+                    <a href="{{ url_for('buildings') }}" class="btn btn-success">الدخول</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        <div class="col-md-4 mb-3">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-diagram-3 display-1 text-info"></i>
+                    <h5 class="card-title mt-3">نقاط المباني</h5>
+                    <p class="card-text">عرض وتعديل نقاط الشبكة</p>
+                    <a href="{{ url_for('building_points') }}" class="btn btn-info">الدخول</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-clock-history display-1 text-warning"></i>
+                    <h5 class="card-title mt-3">حركة النقاط</h5>
+                    <p class="card-text">تتبع التعديلات والتغييرات</p>
+                    <a href="{{ url_for('point_activity') }}" class="btn btn-warning">الدخول</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-bar-chart display-1 text-danger"></i>
+                    <h5 class="card-title mt-3">الإحصائيات</h5>
+                    <p class="card-text">عرض الإحصائيات العامة للنظام</p>
+                    <a href="{{ url_for('statistics') }}" class="btn btn-danger">الدخول</a>
+                </div>
+            </div>
+        </div>
+        {% if current_user.role == 'Admin' %}
+        <div class="col-md-4 mb-3">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-people display-1 text-secondary"></i>
+                    <h5 class="card-title mt-3">إدارة المستخدمين</h5>
+                    <p class="card-text">إضافة وتعديل المستخدمين والصلاحيات</p>
+                    <a href="{{ url_for('users') }}" class="btn btn-secondary">الدخول</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

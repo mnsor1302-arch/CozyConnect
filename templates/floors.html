@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}الأدوار - {{ building.name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('buildings') }}">المباني</a></li>
+        <li class="breadcrumb-item active">{{ building.name }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-layers"></i> الأدوار - {{ building.name }}</h2>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addFloorModal">
+        <i class="bi bi-plus-circle"></i> إضافة دور
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if floors %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>اسم الدور</th>
+                        <th>رمز الدور</th>
+                        <th>ملاحظات</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for floor in floors %}
+                    <tr>
+                        <td>{{ floor.name }}</td>
+                        <td><span class="badge bg-success">{{ floor.code }}</span></td>
+                        <td>{{ floor.notes or '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('cabinets', floor_id=floor.id) }}" class="btn btn-sm btn-info">
+                                <i class="bi bi-box"></i> الكباين
+                            </a>
+                            <button class="btn btn-sm btn-warning edit-floor" 
+                                    data-id="{{ floor.id }}"
+                                    data-name="{{ floor.name }}"
+                                    data-code="{{ floor.code }}"
+                                    data-notes="{{ floor.notes or '' }}">
+                                <i class="bi bi-pencil"></i> تعديل
+                            </button>
+                            <button class="btn btn-sm btn-danger delete-floor" data-id="{{ floor.id }}">
+                                <i class="bi bi-trash"></i> حذف
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-layers display-1 text-muted"></i>
+            <p class="text-muted mt-3">لا توجد أدوار مضافة بعد</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal fade" id="addFloorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">إضافة دور</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addFloorForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">اسم الدور <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">رمز الدور <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="code" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ملاحظة</label>
+                        <textarea class="form-control" name="notes" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editFloorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تعديل دور</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editFloorForm">
+                <input type="hidden" name="id" id="edit_floor_id">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">اسم الدور <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" id="edit_floor_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">رمز الدور <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="code" id="edit_floor_code" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ملاحظة</label>
+                        <textarea class="form-control" name="notes" id="edit_floor_notes" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-warning">تعديل</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#addFloorForm').on('submit', function(e) {
+        e.preventDefault();
+        $.post('{{ url_for("add_floor", building_id=building.id) }}', $(this).serialize())
+            .done(function(response) {
+                alert(response.message);
+                location.reload();
+            })
+            .fail(function(xhr) {
+                alert(xhr.responseJSON.message);
+            });
+    });
+
+    $('.edit-floor').on('click', function() {
+        $('#edit_floor_id').val($(this).data('id'));
+        $('#edit_floor_name').val($(this).data('name'));
+        $('#edit_floor_code').val($(this).data('code'));
+        $('#edit_floor_notes').val($(this).data('notes'));
+        $('#editFloorModal').modal('show');
+    });
+
+    $('#editFloorForm').on('submit', function(e) {
+        e.preventDefault();
+        var id = $('#edit_floor_id').val();
+        $.post('/floors/' + id + '/edit', $(this).serialize())
+            .done(function(response) {
+                alert(response.message);
+                location.reload();
+            })
+            .fail(function(xhr) {
+                alert(xhr.responseJSON.message);
+            });
+    });
+
+    $('.delete-floor').on('click', function() {
+        if (confirm('هل أنت متأكد من حذف هذا الدور؟')) {
+            var id = $(this).data('id');
+            $.post('/floors/' + id + '/delete')
+                .done(function(response) {
+                    alert(response.message);
+                    location.reload();
+                })
+                .fail(function(xhr) {
+                    alert(xhr.responseJSON.message);
+                });
+        }
+    });
+});
+</script>
+{% endblock %}
