@@ -1,6 +1,7 @@
 import os
 from flask import Flask, render_template, redirect, url_for, request, flash, jsonify
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+from flask_wtf.csrf import CSRFProtect
 from functools import wraps
 from models import db, User, Building, Floor, Cabinet, PatchPanel, PatchPanelPort, AccessSwitch, AccessSwitchPort, DistributionSwitch, DistributionSwitchPort, CoreSwitch, CoreSwitchPort, PointActivity
 from flask_migrate import Migrate
@@ -10,7 +11,10 @@ app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get('SESSION_SECRET', 'dev-secret-key-change-in-production')
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.config['WTF_CSRF_ENABLED'] = True
+app.config['WTF_CSRF_TIME_LIMIT'] = None
 
+csrf = CSRFProtect(app)
 db.init_app(app)
 migrate = Migrate(app, db)
 login_manager = LoginManager()
