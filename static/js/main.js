@@ -9,6 +9,17 @@ $(document).ready(function() {
         }
     });
 
+    var originalSerialize = $.fn.serialize;
+    $.fn.serialize = function() {
+        var serialized = originalSerialize.call(this);
+        if (serialized) {
+            serialized += '&csrf_token=' + encodeURIComponent(csrfToken);
+        } else {
+            serialized = 'csrf_token=' + encodeURIComponent(csrfToken);
+        }
+        return serialized;
+    };
+
     $('#sidebarToggle').on('click', function() {
         $('#sidebar-wrapper').toggleClass('d-none');
     });
